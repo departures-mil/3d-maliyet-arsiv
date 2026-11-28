@@ -53,7 +53,7 @@
     var c1 = ui.el('section.card');
     c1.innerHTML = '<h3 class="card-title">' + A.icon('tag') + '<span>' + esc(t('c.job')) + '</span>' + (d.id ? '<em class="badge info">' + esc(d.code) + '</em>' : '<em class="badge">' + esc(t('c.newJob')) + '</em>') + '</h3>' +
       '<div class="form-grid">' +
-      fld('name', t('c.name'), '<input id="cName" value="' + esc(d.name) + '" placeholder="' + esc(t('c.namePh')) + '">', true) +
+      fld('name', t('c.name'), '<textarea id="cName" class="ml-name" rows="1" placeholder="' + esc(t('c.namePh')) + '" title="' + esc(t('a.mlHint')) + '">' + esc(d.name) + '</textarea>', true) +
       fld('', t('a.date'), '<input id="cDate" type="date" value="' + esc(d.date || A.today()) + '">') +
       fld('', t('c.status'), '<select id="cStatus">' + A.opts(statuses(), d.statusId, false) + '</select>') +
       fld('', t('c.customer'), '<div class="inp-row"><select id="cCust">' + A.opts(S.customers.slice().sort(A.byName), d.customerId, t('c.noCustomer')) + '</select>' + A.iconBtn('plus', t('cu.new'), 'addCust') + '</div>') +
@@ -201,7 +201,7 @@
 
   function bind(host, d) {
     var q = function (s) { return host.querySelector(s); };
-    q('#cName').oninput = function (e) { d.name = e.target.value; };
+    q('#cName').oninput = function (e) { d.name = e.target.value; }; A.mlInit(host);
     q('#cDate').onchange = function (e) { d.date = e.target.value; };
     q('#cStatus').onchange = function (e) { d.statusId = e.target.value; };
     q('#cCust').onchange = function (e) { d.customerId = e.target.value; };
@@ -327,13 +327,13 @@
     var html = '<table style="border:none"><tr><td style="border:none"><h1>' + esc(biz) + '</h1><div class="muted">' + esc(S.settings.bizInfo || '') + '</div></td><td style="border:none;text-align:end"><h2>' + esc(t('q.title')) + '</h2><div>' + esc(A.date(d.date || A.today())) + '</div>' + (d.code ? '<div class="muted">' + esc(d.code) + '</div>' : '') + '</td></tr></table>' +
       (c ? '<p><b>' + esc(t('c.customer')) + ':</b> ' + esc(c.name) + (c.phone ? ' · ' + esc(c.phone) : '') + '</p>' : '') +
       '<table><thead><tr><th>' + esc(t('q.item')) + '</th><th class="r">' + esc(t('c.qty')) + '</th><th class="r">' + esc(t('q.unit')) + '</th><th class="r">' + esc(t('q.total')) + '</th></tr></thead><tbody><tr><td>' +
-      (img ? '<img class="ph" src="' + img + '"><br>' : '') + '<b>' + esc(d.name || '') + '</b><div class="muted">' +
+      (img ? '<img class="ph" src="' + img + '"><br>' : '') + '<b>' + A.mlHtml(d.name || '') + '</b><div class="muted">' +
       esc(d.materials.map(function (m) { var mm = A.byId(S.materials, m.materialId); return (mm ? (mm.matType || '') + ' ' + (mm.name || '') : '') + (m.grams ? ' ' + Math.round(m.grams) + ' g' : ''); }).join(', ')) + '</div></td>' +
       '<td class="r">' + r.qty + '</td><td class="r">' + esc(A.money(r.unitPrice)) + '</td><td class="r"><b>' + esc(A.money(r.price)) + '</b></td></tr></tbody></table>' +
       '<p class="big" style="text-align:end">' + esc(t('q.total')) + ': ' + esc(A.money(r.price)) + '</p><p class="muted" style="text-align:end">' + esc(A.moneyAlt(r.price)) + '</p>' +
       (d.deliveryDate ? '<p>' + esc(t('c.delivery')) + ': ' + esc(A.date(d.deliveryDate)) + '</p>' : '') +
       '<p class="muted">' + esc(S.settings.quoteNote || t('q.note')) + '</p>';
-    A.printHtml(t('q.title') + ' ' + (d.name || ''), html);
+    A.printHtml(t('q.title') + ' ' + A.mlLine(d.name || ''), html);
   }
 
   A.page('calc', { icon: 'calc', group: 'production', render: render });

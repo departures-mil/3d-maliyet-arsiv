@@ -356,6 +356,22 @@
   }
 
   /* ---------- yazdırma (teklif, döküm, QR etiketleri) ---------- */
+  /* v1.1: çok satırlı ad — Shift+Enter yeni satır, Enter sonraki alan, kutu yazıya göre büyür; çıktıda satırlar korunur */
+  function mlHtml(s) { return esc(String(s == null ? '' : s).replace(/\r/g, '')).replace(/\n/g, '<br>'); }
+  function mlLine(s) { return String(s == null ? '' : s).replace(/\s*\n+\s*/g, ' · '); }
+  function mlFit(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea.ml-name')) mlFit(e.target); });
+  document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('textarea.ml-name')) mlFit(e.target); });
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (!el.matches || !el.matches('textarea.ml-name') || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault(); e.stopPropagation();
+    var root = el.closest('form, .fc-modal, .modal, .page, main') || document.body;
+    var all = [].slice.call(root.querySelectorAll('input:not([type=file]):not([type=hidden]):not([type=checkbox]), select, textarea')).filter(function (x) { return x.offsetParent !== null && !x.disabled; });
+    var nx = all[all.indexOf(el) + 1]; if (nx) { nx.focus(); try { nx.select(); } catch (_) { } }
+  }, true);
+  function mlInit(root) { [].slice.call((root || document).querySelectorAll('textarea.ml-name')).forEach(mlFit); }
+
   function printHtml(title, html) {
     var w = window.open('', '_blank', 'width=900,height=700');
     if (!w) { toast(t('a.popup'), 'bad'); return; }
@@ -402,5 +418,5 @@
     shrinkImage: shrinkImage, saveImage: saveImage, saveAttachment: saveAttachment, thumbOf: thumbOf, fillThumbs: fillThumbs, pickFiles: pickFiles,
     saveOut: saveOut, openFile: openFile, lightbox: lightbox, colorFamily: colorFamily, FAMILY_ORDER: FAMILY_ORDER, FAMILY_DOT: FAMILY_DOT,
     page: page, PAGES: PAGES, GROUPS: GROUPS, moduleList: moduleList, pageName: pageName, drawNav: drawNav, go: go, render: render,
-    icon: icon, iconBtn: iconBtn, csv: csv, printHtml: printHtml, qrSvg: qrSvg, bars: bars };
+    icon: icon, iconBtn: iconBtn, csv: csv, mlHtml: mlHtml, mlLine: mlLine, mlInit: mlInit, printHtml: printHtml, qrSvg: qrSvg, bars: bars };
 })();

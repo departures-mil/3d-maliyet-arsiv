@@ -182,7 +182,7 @@
         p.rows.map(function (r, i) {
           var c = T.rows[i];
           return '<tr data-i="' + i + '"><td>' + (r.photos && r.photos[0] ? '<span class="thumb sm pj-ph"><img data-thumb="' + esc(r.photos[0]) + '" alt=""></span>' : '<span class="thumb sm">' + A.icon(r.files && r.files.length ? 'file' : 'image') + '</span>') + '</td>' +
-            '<td><input class="rN" value="' + esc(r.name) + '">' + (r.note ? '<small class="muted pj-note">' + esc(r.note) + '</small>' : '') + '</td>' +
+            '<td><textarea class="rN ml-name" rows="1" title="' + esc(t('a.mlHint')) + '">' + esc(r.name) + '</textarea>' + (r.note ? '<small class="muted pj-note">' + esc(r.note) + '</small>' : '') + '</td>' +
             '<td class="r"><input class="rQ num" type="number" min="1" step="1" value="' + esc(r.qty || 1) + '"></td>' +
             '<td class="r"><input class="rK num" type="number" min="1" step="1" value="' + esc(r.times || 1) + '"></td>' +
             '<td><input class="rT" value="' + esc(A.importer.fmtDur(r.printMin)) + '" placeholder="1h15m"><small class="muted">' + esc(t('pj.prep')) + ' <input class="rP mini" value="' + esc(A.importer.fmtDur(r.prepMin)) + '" placeholder="0m"></small></td>' +
@@ -275,7 +275,7 @@
     A.$$('tr[data-i]', host).forEach(function (tr) {
       var r = cur.rows[+tr.getAttribute('data-i')];
       var s = function (sel) { return tr.querySelector(sel); };
-      s('.rN').oninput = function (e) { r.name = e.target.value; };
+      s('.rN').oninput = function (e) { r.name = e.target.value; }; A.mlInit(tr || undefined);
       s('.rQ').oninput = function (e) { r.qty = Math.max(1, Math.round(CALC.pos(e.target.value)) || 1); soon(host); };
       s('.rK').oninput = function (e) { r.times = Math.max(1, Math.round(CALC.pos(e.target.value)) || 1); soon(host); };
       s('.rT').onchange = function (e) { r.printMin = A.importer.dur(e.target.value); draw(host); };
@@ -353,7 +353,7 @@
     return p.rows.map(function (r, i) {
       var c = T.rows[i];
       var mats = (r.materials || []).map(function (m) { var mm = m.materialId ? A.byId(S.materials, m.materialId) : null; return (mm ? [mm.matType, mm.name].filter(Boolean).join(' ') : [m.matType, m.name].filter(Boolean).join(' ')) + (m.grams ? ' ' + Math.round(CALC.pos(m.grams) * c.times) + ' g' : ''); }).join(', ');
-      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r.name || '') + '</b><div class="muted">' + esc(mats) + '</div></td><td class="r">' + c.qty + '</td>' +
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + A.mlHtml(r.name || '') + '</b><div class="muted">' + esc(mats) + '</div></td><td class="r">' + c.qty + '</td>' +
         (quote ? '<td class="r">' + esc(A.money(c.unitPrice)) + '</td><td class="r"><b>' + esc(A.money(c.price)) + '</b></td>'
           : '<td class="r">' + esc(CALC.fmtMin(c.hours * 60, t)) + '</td><td class="r">' + A.num(c.grams, 0) + ' g</td><td class="r">' + A.num(c.kwh, 2) + '</td><td class="r">' + esc(A.money(c.cost)) + '</td><td class="r">' + esc(A.money(c.price)) + '</td><td class="r">' + esc(A.money(c.profit)) + '</td>') + '</tr>';
     }).join('');
@@ -373,7 +373,7 @@
       h += '<h2>' + esc(t('pj.filUse')) + '</h2><table>' + Object.keys(T.byMat).map(function (k) { var m = T.byMat[k]; return '<tr><td>' + (m.color ? '<span class="dot" style="background:' + esc(m.color) + '"></span>' : '') + esc(m.name) + '</td><td class="r">' + A.num(m.grams, 0) + ' g</td><td class="r">' + esc(A.money(m.cost)) + '</td></tr>'; }).join('') + '</table>';
       h += '<p>' + esc(t('pj.energy')) + ': ' + A.num(T.kwh, 2) + ' kWh · ' + esc(A.money(T.energy)) + ' &nbsp; · &nbsp; ' + esc(t('pj.totalTime')) + ': ' + esc(CALC.fmtMin(T.hours * 60, t)) + '</p>' + (p.note ? '<p class="muted">' + esc(p.note) + '</p>' : '');
     }
-    A.printHtml((quote ? t('q.title') : t('pj.report')) + ' ' + (p.name || ''), h);
+    A.printHtml((quote ? t('q.title') : t('pj.report')) + ' ' + A.mlLine(p.name || ''), h);
   }
   function csv() {
     var p = cur, T = total(p);

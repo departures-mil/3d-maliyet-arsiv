@@ -77,7 +77,7 @@
         return '<article class="gcard" data-id="' + esc(j.id) + '"><div class="gimg">' + (j.photos && j.photos[0] ? '<img data-thumb="' + esc(j.photos[0]) + '" alt="">' : A.icon('image')) +
           (j.photos && j.photos.length > 1 ? '<em class="cnt">' + A.icon('image') + j.photos.length + '</em>' : '') +
           '<span class="badge st" style="--c:' + esc(s.color || 'var(--accent)') + '">' + esc(s.name || '') + '</span></div>' +
-          '<div class="gbody"><div class="gtitle"><b>' + esc(j.name || '—') + '</b><small class="mono">' + esc(j.code || '') + '</small></div>' +
+          '<div class="gbody"><div class="gtitle"><b>' + A.mlHtml(j.name || '—') + '</b><small class="mono">' + esc(j.code || '') + '</small></div>' +
           '<div class="gmeta">' + (j.materials || []).map(function (m) { return '<i class="dot" title="' + esc((m.name || '') + ' ' + (m.matType || '')) + '" style="background:' + esc(m.color || 'transparent') + '"></i>'; }).join('') +
           '<span>' + A.num(c.grams || 0, 1) + ' g</span><span>' + esc(CALC.fmtMin(j.printMin, t)) + '</span>' + (j.qty > 1 ? '<span>×' + j.qty + '</span>' : '') + '</div>' +
           '<div class="gfoot"><span class="muted">' + esc(A.date(j.date)) + (j.customerName ? ' · ' + esc(j.customerName) : '') + '</span><b>' + esc(A.money(c.price || 0)) + '</b></div>' +
@@ -91,7 +91,7 @@
         '</th><th>' + esc(t('c.printer')) + '</th><th class="r">g</th><th class="r">' + esc(t('c.time')) + '</th><th class="r">' + esc(t('c.totalCost')) + '</th><th class="r">' + esc(t('ar.price')) + '</th><th class="r">' + esc(t('c.profit')) + '</th><th>' + esc(t('ar.payment')) + '</th></tr></thead><tbody>' +
         list.map(function (j) {
           var s = status(j), c = j.calc || {}, ps = payState(j);
-          return '<tr data-id="' + esc(j.id) + '" class="click"><td><span class="thumb sm">' + (j.photos && j.photos[0] ? '<img data-thumb="' + esc(j.photos[0]) + '" alt="">' : A.icon('image')) + '</span></td><td class="mono">' + esc(j.code || '') + '</td><td><b>' + esc(j.name || '') + '</b>' + (j.qty > 1 ? ' <small>×' + j.qty + '</small>' : '') + '</td><td>' + esc(A.date(j.date)) +
+          return '<tr data-id="' + esc(j.id) + '" class="click"><td><span class="thumb sm">' + (j.photos && j.photos[0] ? '<img data-thumb="' + esc(j.photos[0]) + '" alt="">' : A.icon('image')) + '</span></td><td class="mono">' + esc(j.code || '') + '</td><td><b>' + A.mlHtml(j.name || '') + '</b>' + (j.qty > 1 ? ' <small>×' + j.qty + '</small>' : '') + '</td><td>' + esc(A.date(j.date)) +
             '</td><td><span class="badge st" style="--c:' + esc(s.color || 'var(--accent)') + '">' + esc(s.name || '') + '</span></td><td>' + esc(j.customerName || '') + '</td><td>' + esc(j.printerName || '') + '</td><td class="r">' + A.num(c.grams || 0, 1) +
             '</td><td class="r">' + esc(CALC.fmtMin(j.printMin, t)) + '</td><td class="r">' + esc(A.money(c.cost || 0)) + '</td><td class="r"><b>' + esc(A.money(c.price || 0)) + '</b></td><td class="r ' + (CALC.num(c.profit) >= 0 ? 'ok-text' : 'bad-text') + '">' + esc(A.money(c.profit || 0)) + '</td><td>' + (ps ? '<span class="badge ' + ({ paid: 'ok', partial: 'warn', unpaid: 'danger' }[ps]) + '">' + esc(t('pay.' + ps)) + '</span>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
@@ -177,7 +177,7 @@
     }
     drawFiles();
 
-    var md = ui.modal({ title: (j.code ? j.code + ' · ' : '') + (j.name || ''), icon: 'archive', cls: 'wide xl', body: body, buttons: [
+    var md = ui.modal({ title: (j.code ? j.code + ' · ' : '') + A.mlLine(j.name || ''), icon: 'archive', cls: 'wide xl', body: body, buttons: [
       { label: t('a.delete'), icon: 'trash', cls: 'danger-soft', onClick: function (close) { A.confirmBox(t('ar.confirmDelete'), async function () { await removeJob(j); close(); }); return false; } },
       { label: t('ar.translate'), icon: 'globe', onClick: function () { translateBox(j, right.querySelector('#jdTr')); return false; } },
       'spacer',
