@@ -15,6 +15,7 @@
 
   /* sürüm notları ("neler yeni"; release-notes.json ile aynı) */
   var NEWS = {
+    '1.1.1': {"tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.", "en": "Use Ctrl+F to find words on the current screen in the Windows app.", "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."},
     '1.1.0': {
       tr: "- Ürün / parça adı artık çok satırlı: Shift+Enter yeni satır açar, Enter bir sonraki alana geçer, kutu yazıya göre büyür (Hesapla ekranı ve proje satırları).\n- Satırlar arşiv listesinde, galeride, tekliflerde ve proje dökümünde (yazdır / PDF) korunuyor.",
       en: "- Product / part names can now span several lines: Shift+Enter starts a new line, Enter moves to the next field, and the box grows with the text (Calculate screen and project rows).\n- Line breaks are kept in the archive list, gallery, quotes and project reports (print / PDF).",
