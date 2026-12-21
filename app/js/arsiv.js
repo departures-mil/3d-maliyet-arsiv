@@ -157,10 +157,42 @@
       '<div class="trow strong"><span>' + esc(t('ar.price')) + '</span><b>' + esc(A.money(c.price || 0)) + '</b></div>' +
       '<div class="trow ' + (CALC.num(c.profit) >= 0 ? 'ok' : 'bad') + '"><span>' + esc(t('c.profit')) + '</span><b>' + esc(A.money(c.profit || 0)) + ' · ' + A.num(c.margin || 0, 1) + '%</b></div>' +
       '<div class="trow"><span>' + esc(t('ar.payment')) + '</span><b>' + esc(A.money(j.paid || 0)) + (ps ? ' · ' + esc(t('pay.' + ps)) : '') + '</b></div></div>' +
+      '<div id="jdCostComparison"></div>' +
       '<h4>' + esc(t('ar.files')) + '</h4><div class="media-row" id="jdFiles"></div>' +
       (j.note ? '<h4>' + esc(t('a.note')) + '</h4><p class="pre" dir="auto">' + esc(j.note) + '</p>' : '') +
       '<div id="jdTr"></div>' });
     body.appendChild(right);
+    var comparison = right.querySelector('#jdCostComparison');
+    function drawCostComparison() {
+      var costs = j.costComparison;
+      comparison.replaceChildren(ui.el('h4', { text: t('ar.costComparison') }));
+      if (costs) {
+        var spread = costs.quote - costs.actual;
+        comparison.appendChild(ui.el('div.totals', null, [
+          [t('ar.quoteValue'), costs.quote], [t('ar.actualCost'), costs.actual], [t('ar.quoteDifference'), spread]
+        ].map(function (row) {
+          return ui.el('div.trow', null, [ui.el('span', { text: row[0] }), ui.el('b', { text: A.money(row[1]) })]);
+        })));
+      }
+      var edit = ui.el('button.btn.small', { type: 'button', text: t(costs ? 'a.edit' : 'ar.recordCosts') });
+      edit.onclick = function () {
+        A.formModal({ title: t('ar.costComparison'), fields: [
+          { k: 'quote', label: t('ar.quoteValue') + ' (USD)', type: 'number', req: true, attrs: { min: 0 }, value: costs ? costs.quote : CALC.num(c.price) },
+          { k: 'actual', label: t('ar.actualCost') + ' (USD)', type: 'number', req: true, attrs: { min: 0 }, value: costs ? costs.actual : '' }
+        ], onSave: async function (values) {
+          if (values.quote < 0 || values.actual < 0) { A.toast(t('ar.invalidCosts'), 'bad'); return false; }
+          var current = await DB.get('jobs', j.id);
+          if (!current || current.deletedAt) return false;
+          current.costComparison = values;
+          await DB.put('jobs', current);
+          j.costComparison = values;
+          await A.reload();
+          drawCostComparison();
+        } });
+      };
+      comparison.appendChild(edit);
+    }
+    drawCostComparison();
     var fbox = right.querySelector('#jdFiles');
     function drawFiles() {
       fbox.innerHTML = '';
@@ -183,7 +215,7 @@
       'spacer',
       ps && ps !== 'paid' ? { label: t('ar.markPaid'), icon: 'check', onClick: async function (close) { j.paid = CALC.num(c.price); await DB.put('jobs', j); await A.reload(); close(); A.render(); A.toast(t('a.saved'), 'good'); } } : null,
       { label: t('c.quote'), icon: 'print', onClick: function () { var d = JSON.parse(JSON.stringify(j)); A.calc.quote(d); return false; } },
-      { label: t('ar.reprint'), icon: 'copy', onClick: function () { var d = JSON.parse(JSON.stringify(j)); delete d.id; d.code = ''; d.date = A.today(); d.paid = 0; d.createdAt = null; d.deduct = true; S.draft = d; A.go('calc'); } },
+      { label: t('ar.reprint'), icon: 'copy', onClick: function () { var d = JSON.parse(JSON.stringify(j)); delete d.id; delete d.costComparison; d.code = ''; d.date = A.today(); d.paid = 0; d.createdAt = null; d.deduct = true; S.draft = d; A.go('calc'); } },
       { label: t('a.edit'), icon: 'edit', cls: 'primary', onClick: function () { A.go('calc', { jobId: j.id }); } }
     ].filter(Boolean) });
     return md;

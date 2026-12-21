@@ -15,6 +15,7 @@
 
   /* sürüm notları ("neler yeni"; release-notes.json ile aynı) */
   var NEWS = {
+    '1.1.2': {"tr": "Arşivdeki maliyetleri karşılaştırın.", "en": "Compare archived costs.", "ar": "قارن التكاليف المؤرشفة."},
     '1.1.1': {"tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.", "en": "Use Ctrl+F to find words on the current screen in the Windows app.", "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."},
     '1.1.0': {
       tr: "- Ürün / parça adı artık çok satırlı: Shift+Enter yeni satır açar, Enter bir sonraki alana geçer, kutu yazıya göre büyür (Hesapla ekranı ve proje satırları).\n- Satırlar arşiv listesinde, galeride, tekliflerde ve proje dökümünde (yazdır / PDF) korunuyor.",

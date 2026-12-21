@@ -268,7 +268,11 @@
     var r = A.jobCalc(d);
     var job = JSON.parse(JSON.stringify(d));
     delete job.deduct;
-    if (asNew) { job.id = null; job.code = ''; job.createdAt = null; job.photos = (d.photos || []).slice(); }
+    if (asNew) { job.id = null; job.code = ''; job.createdAt = null; job.photos = (d.photos || []).slice(); delete job.costComparison; }
+    else if (job.id) {
+      var previous = await DB.get('jobs', job.id);
+      if (previous && previous.costComparison) job.costComparison = previous.costComparison;
+    }
     if (!job.code) job.code = DB.nextSerial('P', S.jobs, 'code');
     var c = A.byId(S.customers, job.customerId), p = A.byId(S.printers, job.printerId);
     job.customerName = c ? c.name : ''; job.printerName = p ? p.name : '';
